@@ -1,13 +1,23 @@
 import { cookies } from "next/headers";
 import PageShell from "@/components/PageShell";
 import VideoCard from "@/components/after-movie/VideoCard";
-import { getPublishedVideos, getLikedVideoIds, VOTER_COOKIE } from "@/lib/afterMovie";
+import VotingClosed from "@/components/after-movie/VotingClosed";
+import { getPublishedVideos, getLikedVideoIds, isVotingOpen, VOTER_COOKIE } from "@/lib/afterMovie";
 
 // Like counts and "you liked this" must be live, so no caching here.
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Most Popular After Movie — PHOENIX'26" };
 
 export default async function AfterMoviePage() {
+  if (!(await isVotingOpen())) {
+    return (
+      <PageShell>
+        <h1 className="text-[24px] font-extrabold tracking-tight mb-4">Most Popular After Movie</h1>
+        <VotingClosed />
+      </PageShell>
+    );
+  }
+
   const videos = await getPublishedVideos();
   const voterId = cookies().get(VOTER_COOKIE)?.value;
   const liked = await getLikedVideoIds(voterId, videos.map((v) => v.id));

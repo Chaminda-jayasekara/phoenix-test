@@ -119,3 +119,17 @@ export async function importAfterMovieFromSubmissions(prevState, formData) {
       (skippedNoLink ? ` ${skippedNoLink} skipped (no valid Google Drive file link — add those manually).` : ""),
   };
 }
+
+// The master on/off switch for the whole voting feature.
+export async function setAfterMovieVotingOpen(open) {
+  await requireAdmin();
+  const { error } = await supabaseAdmin
+    .from("site_settings")
+    .update({ after_movie_voting_open: !!open })
+    .eq("id", 1);
+  if (error) return { error: error.message };
+  revalidatePath("/");
+  revalidatePath("/after-movie");
+  revalidatePath("/admin/after-movie");
+  return { success: true };
+}

@@ -7,8 +7,10 @@ import {
   getPublishedVideoBySlug,
   getLikedVideoIds,
   driveThumbnailUrl,
+  isVotingOpen,
   VOTER_COOKIE,
 } from "@/lib/afterMovie";
+import VotingClosed from "@/components/after-movie/VotingClosed";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,14 @@ export async function generateMetadata({ params }) {
 
 // The personal link: ONLY this video — no other entries are shown.
 export default async function SingleVideoPage({ params }) {
+  if (!(await isVotingOpen())) {
+    return (
+      <PageShell>
+        <VotingClosed />
+      </PageShell>
+    );
+  }
+
   const video = await getPublishedVideoBySlug(params.slug);
   if (!video) notFound();
 

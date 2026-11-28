@@ -46,7 +46,7 @@ export default async function Home() {
           "A celebration of creativity, resilience, and innovation in media arts. Get ready to witness the rebirth of ideas and the rise of new voices!"}
       </p>
 
-      <QuickLinks />
+      {settings?.after_movie_voting_open !== false && <QuickLinks />}
 
       <div className="mb-8">
         <div className="text-[12.5px] text-muted mb-3 font-semibold">Rules & Regulations</div>

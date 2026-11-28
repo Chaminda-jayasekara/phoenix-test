@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { VOTER_COOKIE, newVoterId, hashIp } from "@/lib/afterMovie";
+import { VOTER_COOKIE, newVoterId, hashIp, isVotingOpen } from "@/lib/afterMovie";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,10 @@ function getIp(request) {
 
 // POST /api/after-movie/<slug>/like   → toggles this voter's like.
 export async function POST(request, { params }) {
+  if (!(await isVotingOpen())) {
+    return NextResponse.json({ error: "Voting is currently closed." }, { status: 403 });
+  }
+
   const { data: video } = await supabaseAdmin
     .from("after_movie_videos")
     .select("id")
